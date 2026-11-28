@@ -5,15 +5,27 @@ import com.healthcare.util.DBConnection;
 
 import java.sql.*;
 import java.util.*;
+import com.healthcare.util.ValidationUtil;
+import com.healthcare.exception.InvalidInputException;
 
 public class PatientDAO {
     // STEP 3: ADD PATIENT
-    public int add(Patient p) throws SQLException {
 
+    public int add(Patient p)
+            throws SQLException, InvalidInputException {
+
+        // STEP 1: Validate patient information
+        ValidationUtil.validateName(p.getName());
+        ValidationUtil.validatePhone(p.getPhone());
+        ValidationUtil.validateEmail(p.getEmail());
+        ValidationUtil.validateAge(p.getAge());
+
+        // STEP 2: Prepare SQL query
         String sql = "INSERT INTO patient " +
                 "(name, age, gender, phone, email, priority_type) " +
                 "VALUES (?, ?, ?, ?, ?, ?)";
 
+        // STEP 3: Connect to database and execute query
         try (Connection c = DBConnection.getInstance().getConnection();
              PreparedStatement ps = c.prepareStatement(
                      sql, Statement.RETURN_GENERATED_KEYS)) {
@@ -27,11 +39,13 @@ public class PatientDAO {
 
             ps.executeUpdate();
 
+            // STEP 4: Return generated patient ID
             try (ResultSet rs = ps.getGeneratedKeys()) {
                 return rs.next() ? rs.getInt(1) : -1;
             }
         }
     }
+
 
     // STEP 4: FIND ALL PATIENTS
 

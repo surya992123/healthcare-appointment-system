@@ -3,14 +3,20 @@ package com.healthcare.service;
 
 import com.healthcare.dao.SlotDAO;
 import com.healthcare.model.TimeSlot;
+import com.healthcare.model.Appointment;
 import com.healthcare.exception.InvalidInputException;
 import com.healthcare.exception.InvalidDateException;
 
 import java.sql.SQLException;
 import java.time.LocalDate;
 import java.time.LocalTime;
+import java.util.PriorityQueue;
+import java.util.List;
 
 public class SchedulerService {
+    private final PriorityQueue<Appointment> queue =
+            new PriorityQueue<>();
+
 
     private final SlotDAO slotDAO = new SlotDAO();
 
@@ -86,6 +92,25 @@ public class SchedulerService {
         }
 
         return total;
+    }
+    // Load appointments according to priority
+    public void loadPriorityQueue(List<Appointment> appointments) {
+
+        queue.clear();
+
+        for (Appointment a : appointments) {
+            queue.add(a);
+        }
+    }
+
+    // Get the next highest-priority appointment
+    public Appointment getNextPatient() {
+        return queue.poll();
+    }
+
+    // Check whether appointments are remaining
+    public boolean hasPatients() {
+        return !queue.isEmpty();
     }
 }
 

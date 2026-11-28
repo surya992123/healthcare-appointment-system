@@ -5,17 +5,28 @@ import com.healthcare.util.DBConnection;
 
 import java.sql.*;
 import java.util.*;
+import com.healthcare.util.ValidationUtil;
+import com.healthcare.exception.InvalidInputException;
 
-public class DoctorDAO {
+public class        DoctorDAO {
 
     // STEP 1: ADD DOCTOR
 
-    public int add(Doctor d) throws SQLException {
 
+    public int add(Doctor d)
+            throws SQLException, InvalidInputException {
+
+        // Step 1: Validate doctor information
+        ValidationUtil.validateName(d.getName());
+        ValidationUtil.validatePhone(d.getPhone());
+        ValidationUtil.validateEmail(d.getEmail());
+
+        // Step 2: SQL query
         String sql = "INSERT INTO doctor " +
                 "(name, specialty, phone, email, experience_years, consultation_fee) " +
                 "VALUES (?, ?, ?, ?, ?, ?)";
 
+        // Step 3: Database connection
         try (Connection c = DBConnection.getInstance().getConnection();
              PreparedStatement ps = c.prepareStatement(
                      sql, Statement.RETURN_GENERATED_KEYS)) {
@@ -29,11 +40,13 @@ public class DoctorDAO {
 
             ps.executeUpdate();
 
+            // Step 4: Return generated ID
             try (ResultSet rs = ps.getGeneratedKeys()) {
                 return rs.next() ? rs.getInt(1) : -1;
             }
         }
     }
+
     public List<Doctor> findAll() throws SQLException {
 
         List<Doctor> list = new ArrayList<>();
