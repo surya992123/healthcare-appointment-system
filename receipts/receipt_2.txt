@@ -1,0 +1,7 @@
+===== APPOINTMENT RECEIPT =====
+Appointment ID : 2
+Patient        : Ravi Kumar
+Doctor         : Dr. Asha Rao (General Medicine)
+Date / Time    : 2026-11-28 09:30
+Fee            : Rs. 300.0
+Priority       : No

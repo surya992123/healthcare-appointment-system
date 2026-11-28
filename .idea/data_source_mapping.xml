@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project version="4">
+  <component name="DataSourcePerFileMappings">
+    <file url="mock:///AuthService.java" value="ef7a90c1-9b8d-405e-9246-9b2f6425a255" />
+    <file url="file://$PROJECT_DIR$/src/main/java/com/healthcare/dao/ConsultationRecordDAO.java" value="ef7a90c1-9b8d-405e-9246-9b2f6425a255" />
+  </component>
+</project>

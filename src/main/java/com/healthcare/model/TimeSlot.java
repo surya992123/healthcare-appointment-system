@@ -63,4 +63,8 @@ public class TimeSlot {
     public void setBooked(boolean booked) {
         isBooked = booked;
     }
+    @Override
+    public String toString() {
+        return date + " | " + start + " - " + end;
+    }
 }
