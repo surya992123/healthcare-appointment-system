@@ -1,4 +1,3 @@
-
 package com.healthcare.model;
 
 import java.time.LocalDate;
@@ -68,3 +67,4 @@ public class TimeSlot {
         return date + " | " + start + " - " + end;
     }
 }
+

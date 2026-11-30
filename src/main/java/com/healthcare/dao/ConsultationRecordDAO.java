@@ -23,7 +23,7 @@ public class ConsultationRecordDAO {
                 "SELECT cr.* FROM consultation_record cr " +
                         "JOIN appointment a ON cr.appointment_id = a.id " +
                         "WHERE a.patient_id = ? " +
-                        "ORDER BY cr.created_at DESC";
+                        "ORDER BY cr.record_date DESC";
 
         try (Connection con =
                      DBConnection.getInstance().getConnection();
@@ -35,7 +35,7 @@ public class ConsultationRecordDAO {
 
                 while (rs.next()) {
 
-                    Timestamp timestamp = rs.getTimestamp("created_at");
+                    java.sql.Date recordDate = rs.getDate("record_date");
 
                     records.add(new ConsultationRecord(
                             rs.getInt("id"),
@@ -43,9 +43,9 @@ public class ConsultationRecordDAO {
                             rs.getString("diagnosis"),
                             rs.getString("prescription"),
                             rs.getString("notes"),
-                            timestamp == null
+                            recordDate == null
                                     ? null
-                                    : timestamp.toLocalDateTime()
+                                    : recordDate.toLocalDate().atStartOfDay()
                     ));
                 }
             }

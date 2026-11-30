@@ -1,5 +1,6 @@
 
 package com.healthcare.ui;
+import java.awt.event.KeyEvent;
 
 import javax.swing.*;
 import java.awt.*;
@@ -53,6 +54,10 @@ public class MainFrame extends JFrame {
                     "Reports",
                     new ReportsPanel()
             );
+            tabbedPane.addTab(
+                    "SDG Impact",
+                    new SDGImpactPanel()
+            );
         }
 
         // PATIENT tabs
@@ -82,7 +87,23 @@ public class MainFrame extends JFrame {
                     "Unknown user role: " + role
             );
         }
+        // Configure keyboard shortcuts for tabs
+        if ("ADMIN".equals(role)) {
 
+            tabbedPane.setMnemonicAt(0, KeyEvent.VK_P);
+            tabbedPane.setMnemonicAt(1, KeyEvent.VK_D);
+            tabbedPane.setMnemonicAt(2, KeyEvent.VK_R);
+            tabbedPane.setMnemonicAt(3, KeyEvent.VK_S);
+
+        } else if ("PATIENT".equals(role)) {
+
+            tabbedPane.setMnemonicAt(0, KeyEvent.VK_B);
+            tabbedPane.setMnemonicAt(1, KeyEvent.VK_M);
+
+        } else if ("DOCTOR".equals(role)) {
+
+            tabbedPane.setMnemonicAt(0, KeyEvent.VK_V);
+        }
         add(tabbedPane, BorderLayout.CENTER);
     }
 

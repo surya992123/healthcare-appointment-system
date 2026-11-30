@@ -1,14 +1,11 @@
 
 package com.healthcare.service;
+import java.sql.Statement;
 
 import com.healthcare.util.DBConnection;
 import com.healthcare.util.PasswordUtil;
 
-import java.sql.Connection;
-import java.sql.PreparedStatement;
-import java.sql.ResultSet;
-import java.sql.SQLException;
-import java.sql.Types;
+import java.sql.*;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 
@@ -132,5 +129,102 @@ public class AuthService {
             return refId;
         }
     }
+
+    public void registerPatient(
+            String name,
+            int age,
+            String gender,
+            String phone,
+            String email,
+            String username,
+            String password
+    ) throws SQLException {
+
+        if (name == null || name.trim().length() < 2) {
+            throw new IllegalArgumentException("Enter a valid name.");
+        }
+
+        if (age < 0 || age > 120) {
+            throw new IllegalArgumentException("Age must be between 0 and 120.");
+        }
+
+        if (phone == null || !phone.matches("[6-9]\\d{9}")) {
+            throw new IllegalArgumentException("Enter a valid 10-digit phone.");
+        }
+
+        if (username == null || username.trim().isEmpty()
+                || password == null || password.isEmpty()) {
+            throw new IllegalArgumentException(
+                    "Username and password cannot be empty."
+            );
+        }
+
+        if (email != null && !email.trim().isEmpty()
+                && !email.matches("^[A-Za-z0-9+_.-]+@[A-Za-z0-9.-]+$")) {
+            throw new IllegalArgumentException("Enter a valid email.");
+        }
+
+        String salt = PasswordUtil.newSalt();
+        String hash = PasswordUtil.hash(password, salt);
+
+        String patientSql =
+                "INSERT INTO healthcare_db.patient "
+                        + "(name, age, gender, phone, email, priority_type) "
+                        + "VALUES (?, ?, ?, ?, ?, 'NORMAL')";
+
+        String userSql =
+                "INSERT INTO healthcare_db.users "
+                        + "(username, password_hash, salt, role, ref_id) "
+                        + "VALUES (?, ?, ?, 'PATIENT', ?)";
+
+        try (Connection con =
+                     DBConnection.getInstance().getConnection()) {
+
+            con.setAutoCommit(false);
+
+            try {
+                int patientId;
+
+                try (PreparedStatement ps = con.prepareStatement(
+                        patientSql, Statement.RETURN_GENERATED_KEYS)) {
+
+                    ps.setString(1, name.trim());
+                    ps.setInt(2, age);
+                    ps.setString(3, gender);
+                    ps.setString(4, phone);
+
+                    if (email == null || email.trim().isEmpty()) {
+                        ps.setNull(5, Types.VARCHAR);
+                    } else {
+                        ps.setString(5, email.trim());
+                    }
+
+                    ps.executeUpdate();
+
+                    try (ResultSet rs = ps.getGeneratedKeys()) {
+                        if (!rs.next()) {
+                            throw new SQLException("Patient ID not generated.");
+                        }
+                        patientId = rs.getInt(1);
+                    }
+                }
+
+                try (PreparedStatement ps = con.prepareStatement(userSql)) {
+                    ps.setString(1, username.trim());
+                    ps.setString(2, hash);
+                    ps.setString(3, salt);
+                    ps.setInt(4, patientId);
+                    ps.executeUpdate();
+                }
+
+                con.commit();
+
+            } catch (SQLException | RuntimeException ex) {
+                con.rollback();
+                throw ex;
+            }
+        }
+    }
+
 }
 

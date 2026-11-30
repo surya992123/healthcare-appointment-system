@@ -1,5 +1,6 @@
 
 package com.healthcare.service;
+import java.time.LocalTime;
 
 import com.healthcare.dao.PatientDAO;
 import com.healthcare.dao.DoctorDAO;
@@ -85,11 +86,10 @@ public class AppointmentService {
         // STEP 1: Lock and check the slot
 
         String slotSQL =
-                "SELECT slot_date, is_booked " +
+                "SELECT slot_date, start_time, is_booked " +
                         "FROM time_slot " +
                         "WHERE id = ? AND doctor_id = ? " +
                         "FOR UPDATE";
-
         try (PreparedStatement ps = con.prepareStatement(slotSQL)) {
 
             ps.setInt(1, slotId);
@@ -106,6 +106,24 @@ public class AppointmentService {
                 LocalDate slotDate =
                         rs.getDate("slot_date").toLocalDate();
 
+                LocalTime slotStart =
+                        rs.getTime("start_time").toLocalTime();
+
+// Check whether the slot has already started or passed
+                LocalDateTime slotDateTime =
+                        LocalDateTime.of(slotDate, slotStart);
+
+                if (!slotDateTime.isAfter(LocalDateTime.now())) {
+                    throw new InvalidDateException(
+                            "Cannot book a slot that has already started or passed"
+                    );
+                }
+
+                if (rs.getBoolean("is_booked")) {
+                    throw new SlotUnavailableException(
+                            "Slot already booked"
+                    );
+                }
                 if (slotDate.isBefore(LocalDate.now())) {
                     throw new InvalidDateException(
                             "Cannot book a past slot"

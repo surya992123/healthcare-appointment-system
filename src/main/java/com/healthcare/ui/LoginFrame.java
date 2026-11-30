@@ -16,7 +16,8 @@ public class LoginFrame extends JFrame {
 
     private final JButton loginButton =
             new JButton("Login");
-
+    private final JButton registerButton =
+            new JButton("Register");
     private final AuthService authService =
             new AuthService();
 
@@ -50,10 +51,18 @@ public class LoginFrame extends JFrame {
 
         panel.add(new JLabel(""));
         panel.add(loginButton);
+        panel.add(new JLabel("New patient?"));
+        panel.add(registerButton);
 
         add(panel);
 
         loginButton.addActionListener(e -> login());
+        registerButton.addActionListener(e -> {
+            PatientRegistrationFrame registrationFrame =
+                    new PatientRegistrationFrame();
+
+            registrationFrame.setVisible(true);
+        });
     }
 
     // Authenticate user in background
@@ -151,11 +160,29 @@ public class LoginFrame extends JFrame {
     }
 
     // Main method
+
+    /**
+     * Starts the Healthcare Management System.
+     *
+     * @param args command-line arguments
+     */
     public static void main(String[] args) {
+
+        try {
+            UIManager.setLookAndFeel(
+                    UIManager.getSystemLookAndFeelClassName()
+            );
+        } catch (Exception e) {
+            System.err.println(
+                    "Unable to apply system Look and Feel: "
+                            + e.getMessage()
+            );
+        }
 
         SwingUtilities.invokeLater(
                 () -> new LoginFrame().setVisible(true)
         );
     }
+
 }
 
